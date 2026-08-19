@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "213941880216",
+    "project_id": "opus-c5fc9",
+    "storage_bucket": "opus-c5fc9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213941880216:android:589c269b123d8d268417ed",
+        "android_client_info": {
+          "package_name": "com.bnci.bnci"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBr5y_jYCMyTz_dKaoROFjRWnV7bG610TY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
