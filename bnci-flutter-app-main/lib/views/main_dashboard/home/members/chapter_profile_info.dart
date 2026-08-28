@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:bnci/controller/home_controller.dart';
 import 'package:bnci/model/member_profile_model.dart';
+import 'package:bnci/utils/about_me_viewer.dart';
 import 'package:bnci/utils/constants/color_constants.dart';
 import 'package:bnci/utils/constants/enums.dart';
 import 'package:bnci/utils/constants/images.dart';
@@ -116,7 +118,12 @@ class _ChapterProfileInfoState extends State<ChapterProfileInfo>
                             ),
                             SizedBox(height: 2),
                             BodyTextHint(
-                              title: memberDetails?.phoneNumber ?? '',
+                              title: [
+                                memberDetails?.phoneNumber,
+                                if ((memberDetails?.secondaryPhoneNumber ?? '')
+                                    .isNotEmpty)
+                                  memberDetails?.secondaryPhoneNumber,
+                              ].whereType<String>().where((e) => e.isNotEmpty).join(' • '),
                               fontSize: 12,
                               fontWeight: FontWeight.w400,
                             ),
@@ -229,11 +236,150 @@ class ProfileInfoContainer extends StatelessWidget {
                   icon: AppIcons.mail,
                   title: details.emailId ?? '',
                 ),
+                if ((details.secondaryPhoneNumber ?? '').isNotEmpty) ...[
+                  CustomDivider(),
+                  ProfileListTile(
+                    icon: AppIcons.call,
+                    title: details.secondaryPhoneNumber ?? '',
+                  ),
+                ],
               ],
             ),
           ),
+          if (_hasSocialLinks(details) || (details.aboutMeDoc ?? '').isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Container(
+                width: double.maxFinite,
+                decoration: Themes.borderBoxDecoration,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HeaderTextBlack(
+                      title: 'Social & About Me',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(height: 10),
+                    if ((details.instagramLink ?? '').isNotEmpty)
+                      SocialLinkTile(
+                        label: 'Instagram',
+                        url: details.instagramLink!,
+                        icon: Icons.camera_alt_outlined,
+                      ),
+                    if ((details.youtubeLink ?? '').isNotEmpty)
+                      SocialLinkTile(
+                        label: 'YouTube',
+                        url: details.youtubeLink!,
+                        icon: Icons.play_circle_outline,
+                      ),
+                    if ((details.facebookLink ?? '').isNotEmpty)
+                      SocialLinkTile(
+                        label: 'Facebook',
+                        url: details.facebookLink!,
+                        icon: Icons.facebook_outlined,
+                      ),
+                    const SizedBox(height: 8),
+                    if ((details.aboutMeDoc ?? '').trim().isNotEmpty)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.description_outlined,
+                          color: AppColors.primary,
+                        ),
+                        title: Text(
+                          'View About Me (PDF/DOC)',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          details.aboutMeDoc!.split('/').last,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Icon(
+                          Icons.open_in_new,
+                          color: AppColors.primary,
+                          size: 18,
+                        ),
+                        onTap: () => viewAboutMeDocument(
+                          context: context,
+                          savedPath: details.aboutMeDoc,
+                        ),
+                      )
+                    else
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.description_outlined,
+                          color: AppColors.secondaryColor,
+                        ),
+                        title: Text(
+                          'About Me document',
+                          style: TextStyle(
+                            color: AppColors.secondaryColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        subtitle: const Text('Not uploaded yet'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
+    );
+  }
+}
+
+bool _hasSocialLinks(Details details) {
+  return (details.instagramLink ?? '').isNotEmpty ||
+      (details.youtubeLink ?? '').isNotEmpty ||
+      (details.facebookLink ?? '').isNotEmpty;
+}
+
+Future<void> _openExternalUrl(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!launched && context.mounted) {
+    CustomToast.show(context, title: 'Unable to open link');
+  }
+}
+
+class SocialLinkTile extends StatelessWidget {
+  const SocialLinkTile({
+    super.key,
+    required this.label,
+    required this.url,
+    required this.icon,
+  });
+
+  final String label;
+  final String url;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: AppColors.primary),
+      title: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w500),
+      ),
+      subtitle: Text(
+        url,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Icon(Icons.open_in_new, color: AppColors.primary, size: 18),
+      onTap: () => _openExternalUrl(context, url),
     );
   }
 }

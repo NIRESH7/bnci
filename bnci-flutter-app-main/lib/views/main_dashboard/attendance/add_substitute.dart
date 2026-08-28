@@ -119,19 +119,15 @@ class _AddSubstituteState extends State<AddSubstitute> {
                   Expanded(
                     child: CustomTextField(
                       controller: mobileNumberController,
-                      hintText: '10 digit mobile number',
-                      inputType: TextInputType.number,
+                      hintText: 'Enter mobile number',
+                      inputType: TextInputType.phone,
                       inputAction: TextInputAction.next,
-                      maxLength: 10,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: (value) {
                         if (value!.isEmpty) {
                           return 'Please enter mobile number';
-                        } else if (value.length != 10) {
-                          return 'Please enter 10 digit mobile number';
-                        } else {
-                          return null;
                         }
+                        return null;
                       },
                     ),
                   ),

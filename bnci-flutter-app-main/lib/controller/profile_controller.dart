@@ -348,6 +348,7 @@ class ProfileController extends ChangeNotifier {
 
   Future<ApiResponse> editProfile({
     required dynamic image,
+    dynamic aboutMeDoc,
     required ProfileData profileData,
   }) async {
     _apiResponse = ApiResponse.loading(Strings.loading);
@@ -359,9 +360,17 @@ class ProfileController extends ChangeNotifier {
       final response = await profileService.editProfile(
         token: token,
         image: image,
+        aboutMeDoc: aboutMeDoc,
         profileData: profileData,
       );
-      _apiResponse = ApiResponse.completed(response[Keys.data]);
+      final data = response[Keys.data];
+      if (data == null) {
+        _apiResponse = ApiResponse.error(
+          response['message']?.toString() ?? 'Failed to update profile',
+        );
+      } else {
+        _apiResponse = ApiResponse.completed(data);
+      }
     } catch (e) {
       _apiResponse = ApiResponse.error(e.toString());
     }

@@ -22,15 +22,9 @@ class FieldValidators {
   }
 
   static String? phone10(String? value, {bool required = true}) {
-    final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) {
       return required ? 'Please enter phone number' : null;
-    }
-    final local = digits.length == 12 && digits.startsWith('91')
-        ? digits.substring(2)
-        : digits;
-    if (local.length != 10) {
-      return 'Please enter a 10 digit phone number';
     }
     return null;
   }

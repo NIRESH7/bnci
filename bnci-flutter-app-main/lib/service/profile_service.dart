@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:bnci/model/profile_data_model.dart';
@@ -17,34 +20,86 @@ class ProfileService extends ApiRoutes {
     }
   }
 
+  Future<dynamic> _buildFilePart(dynamic value, {String fallback = ''}) async {
+    if (value == null || value is String) {
+      return value ?? fallback;
+    }
+    if (value is PlatformFile) {
+      if (value.bytes != null) {
+        return MultipartFile.fromBytes(
+          value.bytes!,
+          filename: value.name,
+        );
+      }
+      if (value.path != null) {
+        return MultipartFile.fromFile(
+          value.path!,
+          filename: value.name,
+        );
+      }
+    }
+    if (value is File) {
+      return MultipartFile.fromFile(
+        value.path,
+        filename: value.path.split('/').last,
+      );
+    }
+    if (kIsWeb) {
+      return MultipartFile.fromBytes(
+        await value.readAsBytes(),
+        filename: value.name,
+      );
+    }
+    return MultipartFile.fromFile(
+      value.path,
+      filename: value.path.split('/').last,
+    );
+  }
+
   Future<Map<String, dynamic>> editProfile({
     required String token,
     required dynamic image,
+    dynamic aboutMeDoc,
     required ProfileData profileData,
   }) async {
-    final formDataMap = {
-      "image": (image == null || image is String)
-          ? (image ?? "")
-          : kIsWeb
-              ? MultipartFile.fromBytes(
-                  await image.readAsBytes(),
-                  filename: image.name,
-                )
-              : await MultipartFile.fromFile(
-                  image.path,
-                  filename: image.path.split('/').last,
-                ),
+    final isAboutMeFile = aboutMeDoc != null &&
+        aboutMeDoc is! String &&
+        (aboutMeDoc is PlatformFile ||
+            aboutMeDoc is File ||
+            kIsWeb);
+
+    final formDataMap = <String, dynamic>{
+      "image": await _buildFilePart(
+        image,
+        fallback: profileData.image?.toString() ?? '',
+      ),
       "name": profileData.name,
       "phoneNumber": profileData.phoneNumber,
+      "secondaryPhoneNumber": profileData.secondaryPhoneNumber ?? "",
       "address": profileData.address,
       "dob": profileData.dob,
       "bloodGroup": profileData.bloodGroup,
+      "instagramLink": profileData.instagramLink ?? "",
+      "youtubeLink": profileData.youtubeLink ?? "",
+      "facebookLink": profileData.facebookLink ?? "",
       "designation": profileData.designation,
       "businessAddress": profileData.businessAddress,
       "businessDistrict": profileData.businessDistrict,
       "businessState": profileData.businessState,
       "businessTags": profileData.businessTags,
     };
+
+    if (isAboutMeFile) {
+      formDataMap["aboutMeDoc"] = await _buildFilePart(
+        aboutMeDoc,
+        fallback: profileData.aboutMeDoc ?? '',
+      );
+    } else {
+      formDataMap["aboutMeDoc"] =
+          (aboutMeDoc is String ? aboutMeDoc : null) ??
+              profileData.aboutMeDoc ??
+              '';
+    }
 
     final formData = FormData.fromMap(formDataMap);
     try {

@@ -42,25 +42,25 @@ abstract class ApiRoutes {
   static const String prodHost = 'https://api.login.bnciconnect.com';
 
   /// Flutter web / desktop / iOS simulator on the same Mac as the local backend.
-  static const String localDevHost = 'http://localhost:3000';
+  static const String localDevHost = 'http://localhost:3007';
 
   /// Mac LAN IP — physical phone on same Wi‑Fi. Run `ipconfig getifaddr en0` if this changes.
-  static const String devHost = 'http://192.168.1.22:3000';
+  static const String devHost = 'http://192.168.1.22:3007';
 
   /// Android emulator only (maps host machine localhost).
-  static const String androidEmulatorHost = 'http://10.0.2.2:3000';
+  static const String androidEmulatorHost = 'http://10.0.2.2:3007';
 
   /// Override at build/run time (optional):
   /// flutter run --dart-define=API_BASE_URL=https://api.login.bnciconnect.com
-  /// flutter run --dart-define=API_BASE_URL=http://localhost:3000
-  /// flutter run --dart-define=USE_LOCAL_API=false
+  /// flutter run --dart-define=API_BASE_URL=http://localhost:3007
+  /// flutter run --dart-define=USE_LOCAL_API=true   (local backend)
   static const String apiBaseUrlOverride =
       String.fromEnvironment('API_BASE_URL', defaultValue: '');
 
-  /// Debug builds use local backend + local DB.
-  /// For live API: flutter run --dart-define=USE_LOCAL_API=false
+  /// Debug builds use LIVE API + LIVE DB by default.
+  /// For local backend: flutter run --dart-define=USE_LOCAL_API=true
   static const bool useLocalApiInDebug =
-      bool.fromEnvironment('USE_LOCAL_API', defaultValue: true);
+      bool.fromEnvironment('USE_LOCAL_API', defaultValue: false);
 
   static String get baseUrl {
     if (apiBaseUrlOverride.isNotEmpty) {

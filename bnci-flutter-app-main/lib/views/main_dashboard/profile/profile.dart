@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:bnci/controller/profile_controller.dart';
 import 'package:bnci/routes/app_routes.dart';
+import 'package:bnci/utils/about_me_viewer.dart';
 import 'package:bnci/utils/constants/color_constants.dart';
 import 'package:bnci/utils/constants/enums.dart';
 import 'package:bnci/utils/constants/images.dart';
@@ -252,7 +253,10 @@ Email: ${profileData.emailId ?? ''}
                                   children: [
                                     const SizedBox(height: 8),
                                     Text(
-                                      profileData?.name?.capitalize() ?? '',
+                                      (profileData?.name?.trim().isNotEmpty == true
+                                              ? profileData!.name!
+                                              : 'Member')
+                                          .capitalize(),
                                       style: GoogleFonts.inter(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
@@ -380,6 +384,19 @@ Email: ${profileData.emailId ?? ''}
                                     icon: Icons.star_outline,
                                     onTap: () => context.pushNamed(AppRoutes.testimonials),
                                   ),
+                                  if ((profileData?.aboutMeDoc ?? '')
+                                      .trim()
+                                      .isNotEmpty) ...[
+                                    const SizedBox(height: 12),
+                                    _buildMenuItem(
+                                      title: 'View About Me',
+                                      icon: Icons.description_outlined,
+                                      onTap: () => viewAboutMeDocument(
+                                        context: context,
+                                        savedPath: profileData?.aboutMeDoc,
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(height: 12),
                                   _buildMenuItem(
                                     title: 'Chapter Weekly Meetings',

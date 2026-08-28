@@ -386,9 +386,7 @@ class _AddConnectionState extends State<AddConnection> {
                               final rawNum = contact.phoneNumbers?[0]
                                       .replaceAll(RegExp(r'\D'), '') ??
                                   '';
-                              mobileNumberController.text = rawNum.length > 10
-                                  ? rawNum.substring(rawNum.length - 10)
-                                  : rawNum;
+                              mobileNumberController.text = rawNum;
                             }
                           } catch (e) {
                             throw Exception('Error picking contact: $e');
@@ -401,19 +399,15 @@ class _AddConnectionState extends State<AddConnection> {
                   SizedBox(height: 8),
                   CustomTextField(
                     controller: mobileNumberController,
-                    hintText: '10 digit mobile number',
-                    inputType: TextInputType.number,
+                    hintText: 'Enter mobile number',
+                    inputType: TextInputType.phone,
                     inputAction: TextInputAction.next,
-                    maxLength: 10,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter mobile number';
-                      } else if (value.length != 10) {
-                        return 'Please enter 10 digit mobile number';
-                      } else {
-                        return null;
                       }
+                      return null;
                     },
                     suffixWidget: IconButton(
                         onPressed: () async {
@@ -445,9 +439,7 @@ class _AddConnectionState extends State<AddConnection> {
                               final rawNum2 = contact.phoneNumbers?[0]
                                       .replaceAll(RegExp(r'\D'), '') ??
                                   '';
-                              mobileNumberController.text = rawNum2.length > 10
-                                  ? rawNum2.substring(rawNum2.length - 10)
-                                  : rawNum2;
+                              mobileNumberController.text = rawNum2;
                             }
                           } catch (e) {
                             throw Exception('Error picking contact: $e');

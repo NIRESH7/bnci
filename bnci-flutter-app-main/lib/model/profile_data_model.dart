@@ -4,6 +4,7 @@ class ProfileData {
   String? name;
   dynamic image;
   String? phoneNumber;
+  String? secondaryPhoneNumber;
   String? address;
   String? dob;
   String? bloodGroup;
@@ -33,6 +34,10 @@ class ProfileData {
   String? chapterDistrict;
   String? country;
   String? state;
+  String? instagramLink;
+  String? youtubeLink;
+  String? facebookLink;
+  String? aboutMeDoc;
   bool isAttendanceMonitor = false;
   List<AssignedChapter> assignedChapters = [];
 
@@ -42,6 +47,7 @@ class ProfileData {
       this.name,
       this.image,
       this.phoneNumber,
+      this.secondaryPhoneNumber,
       this.address,
       this.dob,
       this.bloodGroup,
@@ -63,6 +69,10 @@ class ProfileData {
       this.chapterDistrict,
       this.country,
       this.state,
+      this.instagramLink,
+      this.youtubeLink,
+      this.facebookLink,
+      this.aboutMeDoc,
       this.assignmentMode,
       this.categoryId,
       this.categoryName,
@@ -90,6 +100,7 @@ class ProfileData {
     name = json['name'] ?? json['username'];
     image = json['image'];
     phoneNumber = json['phoneNumber'];
+    secondaryPhoneNumber = json['secondaryPhoneNumber'];
     address = json['address'];
     dob = json['dob'];
     bloodGroup = json['bloodGroup'];
@@ -131,6 +142,10 @@ class ProfileData {
         json['businessDistrict']?.toString();
     country = json['country']?.toString();
     state = json['state']?.toString();
+    instagramLink = json['instagramLink']?.toString();
+    youtubeLink = json['youtubeLink']?.toString();
+    facebookLink = json['facebookLink']?.toString();
+    aboutMeDoc = json['aboutMeDoc']?.toString();
     assignmentMode = json['assignmentMode'];
     categoryId = json['categoryId'] is int ? json['categoryId'] : (json['categoryId'] != null ? int.tryParse(json['categoryId'].toString()) : null);
     categoryName = json['categoryName'];
@@ -155,6 +170,7 @@ class ProfileData {
     data['name'] = name;
     data['image'] = image;
     data['phoneNumber'] = phoneNumber;
+    data['secondaryPhoneNumber'] = secondaryPhoneNumber;
     data['address'] = address;
     data['dob'] = dob;
     data['bloodGroup'] = bloodGroup;
@@ -172,6 +188,10 @@ class ProfileData {
     data['chapterDistrict'] = chapterDistrict;
     data['country'] = country;
     data['state'] = state;
+    data['instagramLink'] = instagramLink;
+    data['youtubeLink'] = youtubeLink;
+    data['facebookLink'] = facebookLink;
+    data['aboutMeDoc'] = aboutMeDoc;
     return data;
   }
 }

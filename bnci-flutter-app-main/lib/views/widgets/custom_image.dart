@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -62,27 +63,44 @@ class CustomNetworkImage extends StatelessWidget {
 }
 
 class CustomImageCropper {
+  static List<CropAspectRatioPresetData> get _aspectRatioPresets => const [
+        CropAspectRatioPreset.original,
+        CropAspectRatioPreset.square,
+        CropAspectRatioPreset.ratio4x3,
+        CropAspectRatioPreset.ratio7x5,
+        CropAspectRatioPreset.ratio16x9,
+      ];
+
   static Future<CroppedFile?> cropImage(String imagePath,
       {bool isProfile = false}) async {
     try {
+      final cropStyle =
+          isProfile ? CropStyle.circle : CropStyle.rectangle;
       return await ImageCropper().cropImage(
         sourcePath: imagePath,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'UBC',
+            toolbarTitle: 'BNCI',
             toolbarColor: AppColors.primary,
             toolbarWidgetColor: AppColors.lightText,
+            statusBarLight: false,
+            navBarLight: false,
+            backgroundColor: Colors.black,
+            activeControlsWidgetColor: AppColors.primaryLight,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
-            cropStyle: isProfile ? CropStyle.circle : CropStyle.rectangle,
-            aspectRatioPresets: [
-              CropAspectRatioPreset.original,
-              CropAspectRatioPreset.square,
-              CropAspectRatioPreset.ratio4x3,
-              CropAspectRatioPreset.ratio7x5,
-              CropAspectRatioPreset.ratio16x9
-            ],
-          )
+            cropStyle: cropStyle,
+            aspectRatioPresets: _aspectRatioPresets,
+          ),
+          IOSUiSettings(
+            title: 'BNCI',
+            doneButtonTitle: 'Done',
+            cancelButtonTitle: 'Cancel',
+            embedInNavigationController: true,
+            hidesNavigationBar: false,
+            cropStyle: cropStyle,
+            aspectRatioPresets: _aspectRatioPresets,
+          ),
         ],
       );
     } catch (e) {

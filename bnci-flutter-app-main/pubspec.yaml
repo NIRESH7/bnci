@@ -51,6 +51,7 @@ dependencies:
   geocoding: ^4.0.0
   shared_preferences: ^2.5.3
   url_launcher: ^6.3.2
+  file_picker: ^10.3.2
   dropdown_button2: ^2.3.9
   country_code_picker: ^3.3.0
   percent_indicator: ^4.2.5

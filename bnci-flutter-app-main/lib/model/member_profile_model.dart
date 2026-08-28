@@ -16,6 +16,7 @@ class Details {
   String? name;
   String? image;
   String? phoneNumber;
+  String? secondaryPhoneNumber;
   String? address;
   String? dob;
   String? bloodGroup;
@@ -41,6 +42,10 @@ class Details {
   String? state;
   String? district;
   String? regional;
+  String? instagramLink;
+  String? youtubeLink;
+  String? facebookLink;
+  String? aboutMeDoc;
   String? countryCode;
   String? stateCode;
   String? districtCode;
@@ -58,6 +63,7 @@ class Details {
     this.name,
     this.image,
     this.phoneNumber,
+    this.secondaryPhoneNumber,
     this.address,
     this.dob,
     this.bloodGroup,
@@ -86,6 +92,10 @@ class Details {
     this.state,
     this.district,
     this.regional,
+    this.instagramLink,
+    this.youtubeLink,
+    this.facebookLink,
+    this.aboutMeDoc,
     this.countryCode,
     this.stateCode,
     this.districtCode,
@@ -101,6 +111,7 @@ class Details {
     name = json['name'] ?? json['username'];
     image = json['image'];
     phoneNumber = json['phoneNumber'];
+    secondaryPhoneNumber = json['secondaryPhoneNumber']?.toString();
     address = json['address'];
     dob = json['dob'];
     bloodGroup = json['bloodGroup'];
@@ -129,6 +140,10 @@ class Details {
     state = json['state'];
     district = json['district'];
     regional = json['regional'];
+    instagramLink = json['instagramLink']?.toString();
+    youtubeLink = json['youtubeLink']?.toString();
+    facebookLink = json['facebookLink']?.toString();
+    aboutMeDoc = json['aboutMeDoc']?.toString();
     countryCode = json['countryCode'];
     stateCode = json['stateCode'];
     districtCode = json['districtCode'];

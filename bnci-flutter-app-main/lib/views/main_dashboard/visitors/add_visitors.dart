@@ -445,9 +445,7 @@ class _AddVisitorsState extends State<AddVisitors> {
   }
 
   String _digitsPhone(String? raw) {
-    final digits = (raw ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return '';
-    return digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    return (raw ?? '').replaceAll(RegExp(r'\D'), '');
   }
 
   Future<void> _pickContactForName() async {
@@ -587,14 +585,6 @@ class _AddVisitorsState extends State<AddVisitors> {
           CustomToast.show(
             context,
             title: 'Please enter phone number',
-            isError: true,
-          );
-          return false;
-        }
-        if (mobile.length != 10) {
-          CustomToast.show(
-            context,
-            title: 'Please enter 10 digit phone number',
             isError: true,
           );
           return false;
@@ -1090,10 +1080,9 @@ class _AddVisitorsState extends State<AddVisitors> {
           title: 'Phone Number',
           field: CustomTextField(
             controller: mobileNumberController,
-            hintText: '10 digit phone number',
-            inputType: TextInputType.number,
+            hintText: 'Enter phone number',
+            inputType: TextInputType.phone,
             inputAction: TextInputAction.next,
-            maxLength: 10,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             suffixWidget: IconButton(
               tooltip: 'Pick from contacts',

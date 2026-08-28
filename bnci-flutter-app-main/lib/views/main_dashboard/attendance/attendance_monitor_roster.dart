@@ -194,15 +194,10 @@ class _AttendanceMonitorRosterScreenState
                   const SizedBox(height: 10),
                   CustomTextField(
                     controller: phoneController,
-                    hintText: 'Phone number (optional, 10 digits)',
-                    inputType: TextInputType.number,
-                    maxLength: 10,
+                    hintText: 'Phone number (optional)',
+                    inputType: TextInputType.phone,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return null;
-                      if (v.trim().length != 10) {
-                        return 'Enter 10 digit phone number';
-                      }
                       return null;
                     },
                   ),
