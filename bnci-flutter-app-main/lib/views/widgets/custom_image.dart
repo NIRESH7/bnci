@@ -82,9 +82,8 @@ class CustomImageCropper {
           AndroidUiSettings(
             toolbarTitle: 'BNCI',
             toolbarColor: AppColors.primary,
+            statusBarColor: AppColors.primaryDark,
             toolbarWidgetColor: AppColors.lightText,
-            statusBarLight: false,
-            navBarLight: false,
             backgroundColor: Colors.black,
             activeControlsWidgetColor: AppColors.primaryLight,
             initAspectRatio: CropAspectRatioPreset.original,
