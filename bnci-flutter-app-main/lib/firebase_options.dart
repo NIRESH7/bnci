@@ -64,7 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '213941880216',
     projectId: 'opus-c5fc9',
     storageBucket: 'opus-c5fc9.firebasestorage.app',
-    iosBundleId: 'com.bnci.bnci',
+    iosBundleId: 'com.bnci.connect',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '213941880216',
     projectId: 'opus-c5fc9',
     storageBucket: 'opus-c5fc9.firebasestorage.app',
-    iosBundleId: 'com.bnci.bnci',
+    iosBundleId: 'com.bnci.connect',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
