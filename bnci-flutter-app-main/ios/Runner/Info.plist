@@ -27,13 +27,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan QR codes</string>
+	<string>BNCI Connect uses the camera to scan QR codes for event and meeting check-in.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>We need access to your contacts to...</string>
+	<string>BNCI Connect uses your contacts so you can quickly add members and invite people from your contact list to your business network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location when open.</string>
+	<string>BNCI Connect uses your location while the app is open to show nearby chapters, meetings, and events, and to set your meetup or check-in location.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photos access to get QR code from photo library</string>
+	<string>BNCI Connect accesses your photo library so you can choose a photo that contains a QR code for check-in, or upload a profile picture.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
