@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -342,14 +340,6 @@ class _LoginState extends State<Login> {
                         //             }
                         //           },
                         //         ),
-                        if (!kIsWeb && Platform.isIOS) ...[
-                          const SizedBox(height: 20),
-                          LoginContinueContainer(
-                            icon: AppIcons.apple,
-                            title: 'Continue with Apple',
-                            onTap: () {},
-                          ),
-                        ],
                         const SizedBox(height: 15)
                       ],
                     ),
