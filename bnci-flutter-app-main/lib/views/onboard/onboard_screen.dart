@@ -30,9 +30,9 @@ class _OnboardScreenState extends State<OnboardScreen> {
     },
     {
       'image': AppIcons.onboard2,
-      'title': "Unlock Referrals & Real \nLeads",
+      'title': "Unlock Connection & Real \nLeads",
       'content':
-          'Gain access to high-quality referrals from trusted club members. Accelerate your business growth with warm introductions and strategic recommendations.'
+          'Gain access to high-quality connections from trusted club members. Accelerate your business growth with warm introductions and strategic recommendations.'
     },
     {
       'image': AppIcons.onboard3,

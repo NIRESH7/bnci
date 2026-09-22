@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bnci/model/profile_data_model.dart';
 import 'package:bnci/routes/app_routes.dart';
@@ -48,7 +49,7 @@ class AppRouter {
       GoRoute(
         path: '/',
         name: AppRoutes.splashScreen,
-        builder: (context, state) => SplashScreen(),
+        builder: (context, state) => SplashScreen(key: UniqueKey()),
       ),
       GoRoute(
         path: '/onboard_screen',
