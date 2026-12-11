@@ -42,6 +42,8 @@ Future<void> _ensureAndroidNotificationChannel() async {
 
 /// Show a system notification banner (foreground / background fallback).
 Future<void> showLocalNotification(RemoteMessage message) async {
+  if (kIsWeb) return;
+
   final title = message.notification?.title ?? message.data['title'];
   final body = message.notification?.body ?? message.data['body'];
 
@@ -73,6 +75,8 @@ Future<void> showLocalNotification(RemoteMessage message) async {
 
 /// Initialization for local notifications
 Future<void> initializeLocalNotifications() async {
+  if (kIsWeb) return;
+
   const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
 
   const darwinSettings = DarwinInitializationSettings(
@@ -118,6 +122,8 @@ Future<void> registerDeviceFcmToken(
   FirebaseMessaging firebaseMessaging,
   SharedPreferences sharedPrefs,
 ) async {
+  if (kIsWeb) return;
+
   try {
     final initialToken = await firebaseMessaging.getToken();
     if (initialToken == null) return;
@@ -152,7 +158,9 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  if (!kIsWeb) {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
 
   await initializeLocalNotifications();
 
@@ -184,11 +192,13 @@ Future<void> main() async {
     await registerDeviceFcmToken(firebaseMessaging, sharedPrefs);
   }
 
-  await firebaseMessaging.setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+  if (!kIsWeb) {
+    await firebaseMessaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+  }
 
   runApp(
     MultiProvider(
