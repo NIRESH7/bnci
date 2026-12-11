@@ -47,7 +47,8 @@ class _AttendanceMonitorRosterScreenState
     extends State<AttendanceMonitorRosterScreen> {
   DateTime _selectedDate = DateTime.now();
   final Map<int, String> _localStatus = {};
-  final Set<int> _savingIds = {};
+  final Map<int, Map<String, String>> _localSubstitutes = {};
+  bool _isSubmittingAll = false;
 
   @override
   void initState() {
@@ -59,6 +60,7 @@ class _AttendanceMonitorRosterScreenState
 
   Future<void> _loadRoster() async {
     _localStatus.clear();
+    _localSubstitutes.clear();
     final controller = context.read<AttendanceMonitorController>();
     await controller.fetchRoster(
       chapterId: widget.chapter.chapterId,
@@ -67,8 +69,19 @@ class _AttendanceMonitorRosterScreenState
     if (!mounted) return;
     final roster = controller.roster.data?.roster ?? [];
     for (final member in roster) {
-      if (member.memberId != null && member.attendingStatus != null) {
-        _localStatus[member.memberId!] = member.attendingStatus!;
+      if (member.memberId != null) {
+        // Default to 'present' if not yet marked
+        _localStatus[member.memberId!] =
+            member.attendingStatus != null && member.attendingStatus!.isNotEmpty
+                ? member.attendingStatus!
+                : 'present';
+        if (member.substituteDetails != null) {
+          _localSubstitutes[member.memberId!] = {
+            'name': member.substituteDetails!.name,
+            if (member.substituteDetails!.phoneNumber != null)
+              'phoneNumber': member.substituteDetails!.phoneNumber!,
+          };
+        }
       }
     }
     if (mounted) setState(() {});
@@ -102,56 +115,77 @@ class _AttendanceMonitorRosterScreenState
     }
   }
 
-  Future<void> _markMember(
+  void _onStatusChanged(
     int memberId,
     String status, {
     Map<String, String>? substitute,
-  }) async {
+  }) {
     setState(() {
-      _savingIds.add(memberId);
       _localStatus[memberId] = status;
+      if (status == 'substitute' && substitute != null) {
+        _localSubstitutes[memberId] = substitute;
+      } else if (status != 'substitute') {
+        _localSubstitutes.remove(memberId);
+      }
     });
+  }
+
+  Future<void> _submitAllAttendance(List<AttendanceMonitorRosterMember> roster) async {
+    if (_isSubmittingAll) return;
+
+    final records = <Map<String, dynamic>>[];
+    for (final member in roster) {
+      final id = member.memberId;
+      if (id != null && member.canMarkAttendance) {
+        final status = _localStatus[id] ?? 'present';
+        final record = <String, dynamic>{
+          'memberId': id,
+          'attendingStatus': status,
+        };
+        if (status == 'substitute' && _localSubstitutes.containsKey(id)) {
+          record['substitute'] = _localSubstitutes[id];
+        }
+        records.add(record);
+      }
+    }
+
+    if (records.isEmpty) {
+      CustomToast.show(context, title: 'No members to mark attendance for.');
+      return;
+    }
+
+    setState(() => _isSubmittingAll = true);
 
     final response = await context
         .read<AttendanceMonitorController>()
-        .markAttendance(
+        .markAttendanceRecords(
           chapterId: widget.chapter.chapterId,
           date: _dateStr,
-          memberId: memberId,
-          status: status,
-          substitute: substitute,
+          records: records,
         );
 
     if (!mounted) return;
-    setState(() => _savingIds.remove(memberId));
+    setState(() => _isSubmittingAll = false);
 
     if (response.status == Status.COMPLETED) {
-      final data = response.data;
-      String toast = 'Saved';
-      if (data is Map) {
-        final records = data['records'];
-        if (records is List && records.isNotEmpty) {
-          final row = Map<String, dynamic>.from(records.first as Map);
-          final member = row['member'] is Map
-              ? Map<String, dynamic>.from(row['member'] as Map)
-              : <String, dynamic>{};
-          toast =
-              '${member['name'] ?? 'Member'} → ${row['attendingStatusLabel'] ?? status}';
-        }
-      }
-      CustomToast.show(context, title: toast);
+      CustomToast.show(
+        context,
+        title: 'Attendance submitted successfully for all members!',
+      );
       await _loadRoster();
     } else {
       CustomToast.show(
         context,
-        title: response.message ?? 'Failed to save',
+        title: response.message ?? 'Failed to submit attendance.',
       );
     }
   }
 
   Future<void> _showSubstituteDialog(int memberId) async {
-    final nameController = TextEditingController();
-    final phoneController = TextEditingController();
+    final existingSub = _localSubstitutes[memberId];
+    final nameController = TextEditingController(text: existingSub?['name'] ?? '');
+    final phoneController =
+        TextEditingController(text: existingSub?['phoneNumber'] ?? '');
     final formKey = GlobalKey<FormState>();
 
     final submitted = await showDialog<bool>(
@@ -232,7 +266,7 @@ class _AttendanceMonitorRosterScreenState
     );
 
     if (submitted == true) {
-      await _markMember(
+      _onStatusChanged(
         memberId,
         'substitute',
         substitute: {
@@ -265,80 +299,203 @@ class _AttendanceMonitorRosterScreenState
           surfaceContainerLowest: Colors.white,
         ),
       ),
-      child: Scaffold(
-      backgroundColor: Colors.white,
-      appBar: ActionBar(title: widget.chapter.chapterName),
-      body: Consumer<AttendanceMonitorController>(
+      child: Consumer<AttendanceMonitorController>(
         builder: (context, controller, _) {
           final response = controller.roster;
-
-          if (response.status == Status.LOADING ||
-              response.status == Status.INITIAL) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (response.status == Status.ERROR) {
-            return Center(
-              child: Text(
-                response.message ?? 'Failed to load roster',
-                style: GoogleFonts.inter(color: AppColors.darkGrey),
-              ),
-            );
-          }
-
           final roster = response.data?.roster ?? [];
-          final summary = response.data?.summary;
 
-          return Column(
-            children: [
-              _DateHeader(date: _dateStr, onTap: _pickDate),
-              if (summary != null) _StatsRow(summary: summary),
-              Expanded(
-                child: roster.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No members in this chapter',
-                          style: GoogleFonts.inter(color: AppColors.darkGrey),
+          // Live counts reflecting user selections
+          final int presentCount = roster
+              .where((m) => (_localStatus[m.memberId] ?? 'present') == 'present')
+              .length;
+          final int absentCount = roster
+              .where((m) => _localStatus[m.memberId] == 'absent')
+              .length;
+          final int medicalCount = roster
+              .where((m) => _localStatus[m.memberId] == 'medical')
+              .length;
+          final int subCount = roster
+              .where((m) => _localStatus[m.memberId] == 'substitute')
+              .length;
+
+          final computedSummary = AttendanceRosterSummary(
+            total: roster.length,
+            present: presentCount,
+            absent: absentCount,
+            medical: medicalCount,
+            substitute: subCount,
+            notMarked: 0,
+          );
+
+          return Scaffold(
+            backgroundColor: Colors.white,
+            appBar: ActionBar(title: widget.chapter.chapterName),
+            bottomNavigationBar: roster.isNotEmpty &&
+                    response.status == Status.COMPLETED
+                ? SafeArea(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 10,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
+                        border: const Border(
+                          top: BorderSide(color: Color(0xFFE2E8F0)),
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        itemCount: roster.length,
-                        itemBuilder: (context, index) {
-                          final member = roster[index];
-                          final memberId = member.memberId;
-                          final status = memberId != null
-                              ? _localStatus[memberId] ??
-                                  member.attendingStatus
-                              : member.attendingStatus;
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: _MemberCard(
-                              member: member,
-                              status: status,
-                              isSaving:
-                                  memberId != null && _savingIds.contains(memberId),
-                              onSelect: memberId != null &&
-                                      member.canMarkAttendance
-                                  ? (s) {
-                                      if (s == 'substitute') {
-                                        _showSubstituteDialog(memberId);
-                                      } else {
-                                        _markMember(memberId, s);
-                                      }
-                                    }
-                                  : null,
-                            ),
-                          );
-                        },
                       ),
-              ),
-            ],
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$presentCount Present · $absentCount Absent',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.darkText,
+                                  ),
+                                ),
+                                if (medicalCount > 0 || subCount > 0)
+                                  Text(
+                                    '${medicalCount > 0 ? "$medicalCount Medical  " : ""}${subCount > 0 ? "$subCount Sub" : ""}',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.darkGrey,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    '${roster.length} Total Members',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      color: AppColors.darkGrey,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          FilledButton.icon(
+                            onPressed: _isSubmittingAll
+                                ? null
+                                : () => _submitAllAttendance(roster),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            icon: _isSubmittingAll
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.check_circle_outline_rounded,
+                                    size: 18),
+                            label: Text(
+                              _isSubmittingAll
+                                  ? 'Submitting...'
+                                  : 'Submit Attendance',
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : null,
+            body: Builder(
+              builder: (context) {
+                if (response.status == Status.LOADING ||
+                    response.status == Status.INITIAL) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (response.status == Status.ERROR) {
+                  return Center(
+                    child: Text(
+                      response.message ?? 'Failed to load roster',
+                      style: GoogleFonts.inter(color: AppColors.darkGrey),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    _DateHeader(date: _dateStr, onTap: _pickDate),
+                    _StatsRow(summary: computedSummary),
+                    Expanded(
+                      child: roster.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No members in this chapter',
+                                style: GoogleFonts.inter(
+                                    color: AppColors.darkGrey),
+                              ),
+                            )
+                          : ListView.builder(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                              itemCount: roster.length,
+                              itemBuilder: (context, index) {
+                                final member = roster[index];
+                                final memberId = member.memberId;
+                                final status = memberId != null
+                                    ? _localStatus[memberId] ?? 'present'
+                                    : 'present';
+                                final currentSub = memberId != null
+                                    ? _localSubstitutes[memberId]
+                                    : null;
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: _MemberCard(
+                                    member: member,
+                                    status: status,
+                                    substituteOverride: currentSub,
+                                    isSaving: false,
+                                    onSelect: memberId != null &&
+                                            member.canMarkAttendance
+                                        ? (s) {
+                                            if (s == 'substitute') {
+                                              _showSubstituteDialog(memberId);
+                                            } else {
+                                              _onStatusChanged(memberId, s);
+                                            }
+                                          }
+                                        : null,
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
           );
         },
       ),
-    ),
     );
   }
 }
@@ -480,12 +637,14 @@ class _StatCell extends StatelessWidget {
 class _MemberCard extends StatelessWidget {
   final AttendanceMonitorRosterMember member;
   final String? status;
+  final Map<String, String>? substituteOverride;
   final bool isSaving;
   final void Function(String status)? onSelect;
 
   const _MemberCard({
     required this.member,
     required this.status,
+    this.substituteOverride,
     required this.isSaving,
     required this.onSelect,
   });
@@ -498,6 +657,10 @@ class _MemberCard extends StatelessWidget {
       if (isAdmin) 'Chapter Admin' else if (member.designation.isNotEmpty) member.designation,
       if (member.phoneNumber.isNotEmpty) member.phoneNumber,
     ].join(' · ');
+
+    final String? subName = substituteOverride != null
+        ? substituteOverride!['name']
+        : member.substituteDetails?.name;
 
     return Container(
       decoration: BoxDecoration(
@@ -554,11 +717,11 @@ class _MemberCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    if (member.substituteDetails != null)
+                    if (status == 'substitute' && subName != null && subName.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'Sub: ${member.substituteDetails!.name}',
+                          'Sub: $subName',
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,

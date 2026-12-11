@@ -86,6 +86,7 @@ class _AddTestimonialState extends State<AddTestimonial> {
           ? (data['message']?.toString() ?? 'Testimonial added')
           : (data?.toString() ?? 'Testimonial added');
       CustomToast.show(context, title: title);
+      homeController.refreshHomeAndSlipStats();
       context.pop();
     } else {
       ExceptionHandler.handleUiException(

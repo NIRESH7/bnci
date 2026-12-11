@@ -91,4 +91,27 @@ class AttendanceMonitorController extends ChangeNotifier {
       return ApiResponse.error(e.toString());
     }
   }
+
+  Future<ApiResponse> markAttendanceRecords({
+    required int chapterId,
+    required String date,
+    required List<Map<String, dynamic>> records,
+  }) async {
+    try {
+      final token = SessionManager.getToken() ?? '';
+      final response = await _service.markAttendance(
+        token: token,
+        chapterId: chapterId,
+        date: date,
+        records: records,
+      );
+      final data = response[Keys.data];
+      if (data is Map<String, dynamic>) {
+        return ApiResponse.completed(data);
+      }
+      return ApiResponse.completed(response);
+    } catch (e) {
+      return ApiResponse.error(e.toString());
+    }
+  }
 }

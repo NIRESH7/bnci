@@ -96,6 +96,8 @@ class _AddMeetupState extends State<AddMeetup> {
     if (!mounted) return;
     if (response.status == Status.COMPLETED) {
       CustomToast.show(context, title: '${response.data}');
+      // Trigger background refresh so home screen counts update immediately
+      homeController.refreshHomeAndSlipStats();
       context.pop();
     } else {
       ExceptionHandler.handleUiException(

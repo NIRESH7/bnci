@@ -101,6 +101,7 @@ class _AddAppreciationState extends State<AddAppreciation> {
           ? (data['message']?.toString() ?? 'Appreciation added')
           : '${data ?? 'Appreciation added'}';
       CustomToast.show(context, title: toastTitle);
+      homeController.refreshHomeAndSlipStats();
       context.pop();
     } else {
       ExceptionHandler.handleUiException(

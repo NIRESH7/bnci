@@ -407,9 +407,12 @@ class _HomeState extends State<Home> {
                   right: 15,
                   bottom: 400,
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      context.pushNamed(AppRoutes.guests);
+                      await context.pushNamed(AppRoutes.guests);
+                      if (mounted) {
+                        homeController.refreshHomeAndSlipStats();
+                      }
                     },
                     child: Container(
                       color: Colors.transparent,
@@ -439,9 +442,12 @@ class _HomeState extends State<Home> {
                   right: 15,
                   bottom: 340,
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      context.pushNamed(AppRoutes.addTestimonial);
+                      await context.pushNamed(AppRoutes.addTestimonial);
+                      if (mounted) {
+                        homeController.refreshHomeAndSlipStats();
+                      }
                     },
                     child: Container(
                       color: Colors.transparent,
@@ -471,9 +477,12 @@ class _HomeState extends State<Home> {
                   right: 15,
                   bottom: 280,
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      context.pushNamed(AppRoutes.addConnection);
+                      await context.pushNamed(AppRoutes.addConnection);
+                      if (mounted) {
+                        homeController.refreshHomeAndSlipStats();
+                      }
                     },
                     child: Container(
                       color: Colors.transparent,
@@ -503,9 +512,12 @@ class _HomeState extends State<Home> {
                   right: 15,
                   bottom: 220,
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      context.pushNamed(AppRoutes.addAppreciation);
+                      await context.pushNamed(AppRoutes.addAppreciation);
+                      if (mounted) {
+                        homeController.refreshHomeAndSlipStats();
+                      }
                     },
                     child: Container(
                       color: Colors.transparent,
@@ -535,9 +547,12 @@ class _HomeState extends State<Home> {
                   right: 15,
                   bottom: 160,
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      context.pushNamed(AppRoutes.addMeetup);
+                      await context.pushNamed(AppRoutes.addMeetup);
+                      if (mounted) {
+                        homeController.refreshHomeAndSlipStats();
+                      }
                     },
                     child: Container(
                       color: Colors.transparent,

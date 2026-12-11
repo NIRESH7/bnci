@@ -146,6 +146,7 @@ class _AddConnectionState extends State<AddConnection> {
           ? (data['message']?.toString() ?? 'Connection added')
           : (data?.toString() ?? 'Connection added');
       CustomToast.show(context, title: title);
+      homeController.refreshHomeAndSlipStats();
       context.pop();
     } else {
       ExceptionHandler.handleUiException(

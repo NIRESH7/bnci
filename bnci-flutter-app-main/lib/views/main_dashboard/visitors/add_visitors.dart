@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -718,6 +718,7 @@ class _AddVisitorsState extends State<AddVisitors> {
     if (!mounted) return;
     if (response.status == Status.COMPLETED) {
       CustomToast.show(context, title: '${response.data}');
+      homeController.refreshHomeAndSlipStats();
       context.pop();
       await homeController.getVisitors();
     } else {
