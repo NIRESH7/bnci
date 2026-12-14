@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bnci/utils/constants/color_constants.dart';
+import 'package:bnci/utils/constants/images.dart';
 import 'package:bnci/utils/constants/keys.dart';
 import 'package:bnci/utils/storage/session_manager.dart';
 import 'package:bnci/views/widgets/custom_safearea.dart';
@@ -15,11 +17,11 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _letters = ['B', 'N', 'C', 'I'];
-  static const _fullForm = 'Business Network Connection Internationaal';
+  static const _fullForm = 'Business Network Connection International';
 
   late final AnimationController _controller;
-  late final List<Animation<double>> _letterAnimations;
+  late final Animation<double> _logoFadeAnimation;
+  late final Animation<double> _logoScaleAnimation;
   late final Animation<double> _taglineAnimation;
 
   @override
@@ -27,24 +29,28 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: 1800),
     );
 
-    _letterAnimations = List.generate(_letters.length, (index) {
-      final start = index * 0.14;
-      final end = (start + 0.28).clamp(0.0, 1.0);
-      return CurvedAnimation(
+    _logoFadeAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
+      CurvedAnimation(
         parent: _controller,
-        curve: Interval(start, end, curve: Curves.easeOutCubic),
-      );
-    });
+        curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+      ),
+    );
+
+    _logoScaleAnimation = Tween<double>(begin: 0.96, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.55, curve: Curves.easeOutCubic),
+      ),
+    );
 
     _taglineAnimation = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.62, 0.95, curve: Curves.easeOut),
+      curve: const Interval(0.45, 0.95, curve: Curves.easeOut),
     );
 
-    // Always play letter animation on every app open (not only first install).
     _controller
       ..reset()
       ..forward();
@@ -54,14 +60,12 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> getNavigation() async {
-    // Wait until letters + full form animation finish, then route.
-    await Future.delayed(const Duration(milliseconds: 3200));
+    await Future.delayed(const Duration(milliseconds: 2800));
 
     final isFirstTime = !(SessionManager.containsKey(key: Keys.isFirstTime));
     final hasToken = SessionManager.containsKey(key: Keys.token);
 
     if (!mounted) return;
-    // Animation already played; only destination changes after first install.
     if (isFirstTime) {
       context.go('/onboard_screen');
     } else if (!hasToken) {
@@ -91,28 +95,16 @@ class _SplashScreenState extends State<SplashScreen>
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(_letters.length, (index) {
-                        final animation = _letterAnimations[index];
-                        return Opacity(
-                          opacity: animation.value,
-                          child: Transform.translate(
-                            offset: Offset(0, 18 * (1 - animation.value)),
-                            child: Text(
-                              _letters[index],
-                              style: GoogleFonts.inter(
-                                fontSize: 56,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
-                                letterSpacing: 2,
-                                height: 1,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
+                    Opacity(
+                      opacity: _logoFadeAnimation.value,
+                      child: Transform.scale(
+                        scale: _logoScaleAnimation.value,
+                        child: SvgPicture.asset(
+                          AppIcons.bnciLogo,
+                          width: 220,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 18),
                     Opacity(
@@ -123,9 +115,10 @@ class _SplashScreenState extends State<SplashScreen>
                           _fullForm,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.inter(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.primary.withValues(alpha: 0.75),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.3,
+                            color: AppColors.primary.withValues(alpha: 0.8),
                             height: 1.35,
                           ),
                         ),
