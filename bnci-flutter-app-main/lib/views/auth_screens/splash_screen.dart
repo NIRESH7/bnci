@@ -17,7 +17,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _fullForm = 'Business Network Connection International';
+  static const _fullForm = 'Business Network Connection Internationaal';
 
   late final AnimationController _controller;
   late final Animation<double> _logoFadeAnimation;
